@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;color:#112c43;font:14px/1.4 system-ui}svg{display:block;width:100%}.nxpanel{overflow:hidden}.nxpanel:first-child{background:#06192d!important}.nxpanel:first-child .kicker{color:#b3efff}
+#details{margin:12px 0 0;background:#e6f5ff;border-left:4px solid #167390;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}.role[aria-pressed=true] .outer{stroke:#fff;stroke-width:6}
+.nxpanel table{width:100%}.nxpanel table td{vertical-align:middle}
+</style><main></main>
+<script>
+const root=document.querySelector('main');
+function send(type,o={}){parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...o},'*')}
+new ResizeObserver(()=>send('setFrameHeight',{height:Math.ceil(root.getBoundingClientRect().height)+5})).observe(root)
+let selected=null;
+addEventListener('message',e=>{
+ if(e.source!==parent||e.data.type!=='streamlit:render')return
+ const a=e.data.args
+ root.innerHTML=a.style+a.board
+ const panel=root.querySelectorAll('.nxpanel')[1],detail=document.createElement('div');detail.id='details';detail.setAttribute('aria-live','polite');panel.append(detail)
+ function choose(k){
+ selected=k;detail.textContent=a.details[k];detail.scrollTop=0
+ for(let n of root.querySelectorAll('[data-role]'))n.setAttribute('aria-pressed',String(n.dataset.role===k))
+ }
+ for(let n of root.querySelectorAll('[data-role]')){
+ n.onclick=()=>{choose(n.dataset.role);if(innerWidth<1030)detail.scrollIntoView({block:'nearest'})}
+ n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.onclick()}}
+ }
+ if(selected)choose(selected);else detail.textContent='Select a circular node to inspect its inputs, operations and results.'
+})
+send('componentReady',{apiVersion:1})
+</script>
